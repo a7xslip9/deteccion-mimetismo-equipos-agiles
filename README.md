@@ -25,6 +25,7 @@ Tampoco se incluyen los resultados: las salidas se generan al ejecutar los scrip
 | `tp_cara_01` a `tp_cara_05` (incluye `03b`) | Serie del canal facial (etiqueta `face_mimicry`) |
 | `tp_cuerpo_01` a `tp_cuerpo_05` (incluye `03b`) | Serie del canal corporal (etiqueta `body_mimicry`) |
 | `tp_sensibilidad_resumen.py` | Reúne los resultados del análisis de sensibilidad |
+| `tp_06_decisiones.py` | Matriz de confusión, errores del modelo y apoyo a la persona que anota (ambos canales, con `--canal`) |
 | `*.bat` | Atajos para Windows con los comandos de cada paso |
 | `DECISIONES_cara.md`, `DECISIONES_cuerpo.md` | Registro de decisiones con alternativa y justificación |
 
@@ -62,6 +63,7 @@ carpeta_de_trabajo/
     tp_util.py
     tp_cara_01_entender_datos.py  ...  tp_cuerpo_05_evaluar.py
     tp_sensibilidad_resumen.py
+    tp_06_decisiones.py
     *.bat
 ```
 
@@ -156,6 +158,28 @@ Para comparar los modelos entre sí, en `tp_*_05_evaluar.txt` se mira:
 3. La sección 3: el skill de cada modelo por grupo, para ver si el resultado depende de pocos grupos.
 
 `skill` vale 0 para el azar y 1 para un puntaje perfecto. `x_azar_prom` (PR-AUC sobre prevalencia) es solo referencial.
+
+## 7. Decisiones del modelo: matriz de confusión, errores y apoyo a la persona que anota
+
+Requiere haber terminado el paso 5 (los modelos y los puntajes de cada grupo de prueba deben estar en `salidas_tp` y `salidas_tp_cuerpo`). Se ejecuta una vez por canal:
+
+```
+python tp_06_decisiones.py --canal cara --grupo 09
+python tp_06_decisiones.py --canal cuerpo --grupo 09
+```
+
+`--grupo` indica el grupo cuyas sesiones A y B se grafican como líneas de tiempo (por defecto 09). Con `--fraccion` se cambia la fracción de segmentos que revisaría la persona que anota en la línea de tiempo (por defecto 0,10), y con `--marcar` la fracción de casos que cada modelo marca en la matriz (por defecto, la prevalencia de los otros grupos).
+
+Para la matriz de confusión, cada modelo marca en cada grupo de prueba los casos de mayor puntaje, tantos como la prevalencia de los otros 15 grupos (decisión D-30). El corte no se elige con ninguna métrica. Los puntajes de un segmento son el máximo de sus seis parejas.
+
+| Archivo | Para qué sirve |
+|---|---|
+| `tp_06_<canal>_matriz.csv` y `.png` | Matriz de confusión de los tres modelos, con sensibilidad y precisión |
+| `tp_06_<canal>_errores.csv` | Errores del Transformer por tipo de mimetismo, duración del episodio, grupo y pareja |
+| `tp_06_<canal>_apoyo.png` | Porcentaje de segmentos con mimetismo encontrados según el porcentaje de video revisado |
+| `tp_06_<canal>_linea_tiempo_<grupo>A.png` y `...B.png` | Puntaje del Transformer y mimetismo anotado en el video completo |
+| `tp_06_<canal>_decisiones.txt` | Resumen de todo lo anterior |
+
 
 ## Si algo falla
 
